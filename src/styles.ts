@@ -158,6 +158,11 @@ export const styles = css`
     fill: var(--eta-text-dim);
     font-size: 13px;
     text-anchor: middle;
+    /* edges can run straight through a name (Solar → Puffer): halo keeps it legible */
+    paint-order: stroke;
+    stroke: var(--eta-node-fill);
+    stroke-width: 4px;
+    stroke-linejoin: round;
   }
 
   /* text state pill (e.g. boiler Bereit/Heizen) */
