@@ -374,7 +374,7 @@ function t(t,e,i,o){var n,s=arguments.length,r=s<3?e:null===o?o=Object.getOwnPro
           stroke="currentColor"
         ></circle>
       </g>
-    `}_renderNode(t,e){return"circle"===this._nodeKind(t)?this._renderCircle(t,e):this._renderBadge(t)}_renderCircle(t,e){const i=this._geom(t);if(!i)return K;const o=this._cfg(t),n=ne(o,this.hass),s=this._nodeColor(t),r=this._nodeRadius(t),a=this._nodeActive(t,e),c=this._placeholder||this._hasData(o)&&!n.available,l=this._isNarrow(),h=!!n.state&&!l,d=!h&&!!n.secondary&&!l,u=h||d,f=n.primary??(c?"—":void 0),p=f?this._fit(f,pe(.36*r,12,22),1.55*r):void 0,_=d?this._fit(n.secondary,pe(.28*r,10,16),1.5*r):void 0,m=u?i.y+.04*r:i.y+.36*r,g=i.y+.44*r,y=!(!o?.level&&!o?.layers?.length),v=this._actionsFor(this._nodeEntity(t),o);return W`
+    `}_renderNode(t,e){return"circle"===this._nodeKind(t)?this._renderCircle(t,e):this._renderBadge(t)}_renderCircle(t,e){const i=this._geom(t);if(!i)return K;const o=this._cfg(t),n=ne(o,this.hass),s=this._nodeColor(t),r=this._nodeRadius(t),a=this._nodeActive(t,e),c=this._placeholder||this._hasData(o)&&!n.available,l=this._isNarrow(),h=!!n.state&&!l,d=!h&&!!n.secondary&&!l,u=h||d,f=n.primary??(c||o?.primary?"—":void 0),p=f?this._fit(f,pe(.36*r,12,22),1.55*r):void 0,_=d?this._fit(n.secondary,pe(.28*r,10,16),1.5*r):void 0,m=u?i.y+.04*r:i.y+.36*r,g=i.y+.44*r,y=!(!o?.level&&!o?.layers?.length),v=this._actionsFor(this._nodeEntity(t),o);return W`
       <g
         style=${`color:${s}`}
         class=${this._interactive(v)?"clickable":""}
@@ -428,7 +428,7 @@ function t(t,e,i,o){var n,s=arguments.length,r=s<3?e:null===o?o=Object.getOwnPro
         style=${n?`fill:${n}`:K}
       ></rect>
       ${this._renderText("pill-text",t,e,r)}
-    `}_renderBadge(t){const e=this._geom(t);if(!e)return K;const i=this._cfg(t),o=ne(i,this.hass),n=this._nodeColor(t),s=this._nodeRadius(t),r="gauge"===this._nodeKind(t)||!0===i?.gauge?function(t,e){const i=Vt(e,t?.primary);if(void 0===i)return;const o=t?.min??0,n=t?.max??100;return n<=o?void 0:Math.max(0,Math.min(1,(i-o)/(n-o)))}(i,this.hass):void 0,a=this._placeholder||this._hasData(i)&&!o.available,c=e.y+(void 0!==r?.14*s:.2*s),l=this._actionsFor(this._nodeEntity(t),i),h=o.primary??(a?"—":void 0),d=h?this._fit(h,12,1.7*s):void 0,u=1.3*s,f=e.y+.52*s;return W`
+    `}_renderBadge(t){const e=this._geom(t);if(!e)return K;const i=this._cfg(t),o=ne(i,this.hass),n=this._nodeColor(t),s=this._nodeRadius(t),r="gauge"===this._nodeKind(t)||!0===i?.gauge?function(t,e){const i=Vt(e,t?.primary);if(void 0===i)return;const o=t?.min??0,n=t?.max??100;return n<=o?void 0:Math.max(0,Math.min(1,(i-o)/(n-o)))}(i,this.hass):void 0,a=this._placeholder||this._hasData(i)&&!o.available,c=e.y+(void 0!==r?.14*s:.2*s),l=this._actionsFor(this._nodeEntity(t),i),h=o.primary??(a||i?.primary?"—":void 0),d=h?this._fit(h,12,1.7*s):void 0,u=1.3*s,f=e.y+.52*s;return W`
       <g
         style=${`color:${n}`}
         class=${this._interactive(l)?"clickable":""}
