@@ -947,7 +947,7 @@ export class EtaFlowCard extends LitElement implements LovelaceCard {
 
     // A configured node whose entities are all gone shows a placeholder rather than
     // an empty ring — so a dead sensor reads as "no data", not as a rendering bug.
-    const primaryText = disp.primary ?? (unavailable ? NO_VALUE : undefined);
+    const primaryText = disp.primary ?? (unavailable || cfg?.primary ? NO_VALUE : undefined);
     const primary = primaryText
       ? this._fit(primaryText, clamp(r * 0.36, 12, 22), r * 1.55)
       : undefined;
@@ -1162,7 +1162,7 @@ export class EtaFlowCard extends LitElement implements LovelaceCard {
     const actions = this._actionsFor(this._nodeEntity(id), cfg);
 
     // Badge values are often wide ("-12.5 °C", "1234 kWh") — fit them to the ring.
-    const valueText = disp.primary ?? (unavailable ? NO_VALUE : undefined);
+    const valueText = disp.primary ?? (unavailable || cfg?.primary ? NO_VALUE : undefined);
     const value = valueText ? this._fit(valueText, 12, r * 1.7) : undefined;
 
     const gaugeW = r * 1.3;

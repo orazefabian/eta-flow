@@ -92,6 +92,15 @@ describe("rendering", () => {
     expect(card.shadowRoot?.querySelector(".ring.unavailable")).toBeTruthy();
   });
 
+  it("shows a placeholder when the primary is gone but another entity still works", async () => {
+    const card = await mount(
+      { nodes: { puffer: { primary: "sensor.charge", secondary: "sensor.temp" } } },
+      makeHass({ "sensor.charge": ["unavailable", "%"], "sensor.temp": ["68", "°C"] }),
+    );
+    expect(texts(card, ".node-primary")).toEqual(["—"]);
+    expect(texts(card, ".node-secondary")).toEqual(["68 °C"]);
+  });
+
   it("previews the whole layout when none of the entities exist yet", async () => {
     const card = await mount({ nodes: { puffer: { primary: "sensor.gone" } } }, makeHass());
     expect(texts(card, ".node-label").length).toBeGreaterThan(4);
