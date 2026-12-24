@@ -213,7 +213,13 @@ export function detectRoleEntities(hass?: HomeAssistant): Record<string, string>
   const sensors = Object.keys(hass.states).filter((id) => id.startsWith("sensor."));
   const taken = new Set<string>();
   for (const [role, pattern] of ROLE_ENTITY_HINTS) {
-    const match = sensors.find((id) => !taken.has(id) && pattern.test(id.toLowerCase()));
+    const match = sensors.find(
+      (id) =>
+        !taken.has(id) &&
+        pattern.test(id.toLowerCase()) &&
+        // A stock level is a number; never pre-fill it with a status text.
+        (role !== "vorrat" || Number.isFinite(parseFloat(hass.states[id]?.state))),
+    );
     if (match) {
       found[role] = match;
       taken.add(match);

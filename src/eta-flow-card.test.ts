@@ -256,6 +256,36 @@ describe("getStubConfig", () => {
     expect(stub.nodes?.aussen.primary).toBe("sensor.eta_aussentemperatur");
   });
 
+  it("does not pre-fill the pellet stock with unrelated sensors", async () => {
+    const { EtaFlowCard: Card } = await import("./eta-flow-card");
+    const a = Card.getStubConfig(
+      makeHass({
+        "sensor.eta_pelletkessel_temperatur": [70, "°C"],
+        "sensor.eta_pelletkessel_status": ["Heizen"],
+        "sensor.eta_vorrat": [1200, "kg"],
+      }),
+    );
+    expect(a.nodes?.vorrat?.primary).toBe("sensor.eta_vorrat");
+    const b = Card.getStubConfig(
+      makeHass({
+        "sensor.eta_puffer_ladezustand": [57, "%"],
+        "sensor.temperatur_1_stock": [21, "°C"],
+      }),
+    );
+    expect(b.nodes?.vorrat?.primary).toBeUndefined();
+    const c = Card.getStubConfig(
+      makeHass({
+        "sensor.aktie_stock_price": [12, "€"],
+        "sensor.lagerraum_temperatur": [15, "°C"],
+      }),
+    );
+    expect(c.nodes?.vorrat?.primary).toBeUndefined();
+    const d = Card.getStubConfig(makeHass({ "sensor.eta_pellet_vorrat": [800, "kg"] }));
+    expect(d.nodes?.vorrat?.primary).toBe("sensor.eta_pellet_vorrat");
+    const e = Card.getStubConfig(makeHass({ "sensor.eta_vorrat": ["Leer"] }));
+    expect(e.nodes?.vorrat?.primary).toBeUndefined();
+  });
+
   it("returns a usable empty config when nothing matches", async () => {
     const { EtaFlowCard: Card } = await import("./eta-flow-card");
     const stub = Card.getStubConfig(makeHass());
