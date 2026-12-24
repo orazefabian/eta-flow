@@ -138,7 +138,7 @@ export const ROLE_ENTITY_HINTS: [string, RegExp][] = [
   ["warmwasser", /(warmwasser|brauchwasser|dhw).*(temp|ist)/],
   ["heizkreis", /heizkreis.*(vorlauf|flow)/],
   ["aussen", /(aussen|außen|outside|outdoor).*temp/],
-  ["vorrat", /(pellet|vorrat|lager|stock)/],
+  ["vorrat", /(vorrat|pellet.*(lager|stock|bestand)|(lager|stock|bestand).*pellet)/],
 ];
 
 /** Default pump glyph (used by the backward-compatible `solarpumpe:` block). */
