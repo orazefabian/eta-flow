@@ -16,7 +16,7 @@ export const NO_VALUE = "—";
  * user's locale, the entity's display precision and translated device-class states.
  * It is not part of the `custom-card-helpers` typings, so it is probed at runtime.
  */
-interface HassWithFormat extends HomeAssistant {
+export interface HassWithFormat extends HomeAssistant {
   formatEntityState?: (stateObj: unknown, state?: string) => string;
 }
 
