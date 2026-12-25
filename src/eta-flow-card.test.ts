@@ -235,6 +235,20 @@ describe("shouldUpdate", () => {
     await card.updateComplete;
     expect(texts(card, ".node-primary")).toContain("80 %");
   });
+
+  it("re-renders when Home Assistant swaps in a new state formatter", async () => {
+    const withFormat = (fmt: (s: { state: string }) => string) =>
+      Object.assign(makeHass({ "sensor.charge": [57.123, "%"] }), { formatEntityState: fmt });
+    const card = await mount(
+      { nodes: { puffer: { primary: "sensor.charge" } } },
+      withFormat((s) => s.state),
+    );
+    expect(texts(card, ".node-primary")).toContain("57.123");
+
+    card.hass = withFormat((s) => `${Math.round(Number(s.state))} %`);
+    await card.updateComplete;
+    expect(texts(card, ".node-primary")).toContain("57 %");
+  });
 });
 
 describe("getStubConfig", () => {

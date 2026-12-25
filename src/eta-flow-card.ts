@@ -30,6 +30,7 @@ import {
   contrastText,
   edgeValueLabel,
   gaugeFraction,
+  type HassWithFormat,
   isActive,
   levelFraction,
   NO_VALUE,
@@ -402,8 +403,14 @@ export class EtaFlowCard extends LitElement implements LovelaceCard {
     for (const id of this._entityIds) {
       if (old.states[id] !== this.hass.states[id]) return true;
     }
-    // Locale/theme changes affect formatting, so watch those objects too.
-    return old.locale !== this.hass.locale || old.themes !== this.hass.themes;
+    // Locale/theme changes affect formatting, so watch those objects too. Home
+    // Assistant also swaps in a new state formatter when translations, the entity
+    // registry or a display precision change.
+    return (
+      old.locale !== this.hass.locale ||
+      old.themes !== this.hass.themes ||
+      (old as HassWithFormat).formatEntityState !== (this.hass as HassWithFormat).formatEntityState
+    );
   }
 
   protected willUpdate(): void {
