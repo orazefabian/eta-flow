@@ -120,7 +120,7 @@ nodes:
   aussen:
     primary: sensor.eta_aussentemperatur # corner badge, linked to Heizkreis
   vorrat:
-    primary: sensor.eta_pellet_vorrat # fuel-stock gauge (0..100 by default)
+    primary: sensor.eta_pellet_vorrat # fuel-stock gauge (0..100 by default for %; for kg also set max)
 edges:
   solar_to_puffer:
     type: state
@@ -215,7 +215,9 @@ a `map` written in YAML.
 whose values color the fill with a warm-top / cool-bottom gradient.
 
 **Gauge nodes** (`kind: gauge`): a fill bar is drawn under the value; tune its range with
-`gauge: true|false`, `min`, and `max` (default `0`..`100`).
+`gauge: true|false`, `min`, and `max` (default `0`..`100`). The default range only
+applies to `%` sensors (or ones without a unit); for any other unit such as `kg`, set `max`
+or the bar is left out and only the value is shown.
 
 **Custom nodes** — add any node with an `x`/`y` position:
 
