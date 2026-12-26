@@ -247,6 +247,12 @@ describe("fill fractions", () => {
     expect(gaugeFraction({ primary: "sensor.stock", min: 100, max: 100 }, hass)).toBeUndefined();
     expect(gaugeFraction({ primary: "sensor.charge" }, hass)).toBeCloseTo(0.57);
   });
+
+  it("draws no gauge for a non-% sensor without max", () => {
+    expect(gaugeFraction({ primary: "sensor.stock" }, hass)).toBeUndefined();
+    expect(gaugeFraction({ primary: "sensor.stock", min: 0 }, hass)).toBeUndefined();
+    expect(gaugeFraction({ primary: "sensor.stock", max: 5000 }, hass)).toBeCloseTo(0.24);
+  });
 });
 
 describe("tempColor", () => {

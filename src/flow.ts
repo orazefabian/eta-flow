@@ -138,7 +138,11 @@ export function levelFraction(
   return Math.max(0, Math.min(1, n / 100));
 }
 
-/** Fill fraction (0..1) for a gauge given min/max bounds (default 0..100). */
+/**
+ * Fill fraction (0..1) for a gauge given min/max bounds. The 0..100 default range
+ * only applies to `%` sensors (or ones without a unit); for any other unit a bar
+ * needs an explicit `max`, otherwise there is no honest fill level to draw.
+ */
 export function gaugeFraction(
   node: NodeConfig | undefined,
   hass: HomeAssistant,
@@ -146,6 +150,9 @@ export function gaugeFraction(
   const n = numState(hass, node?.primary);
   if (n === undefined) return undefined;
   const min = node?.min ?? 0;
+  const unit = unitOf(hass, node?.primary);
+  if (node?.max === undefined && unit !== undefined && unit !== "" && unit !== "%")
+    return undefined;
   const max = node?.max ?? 100;
   if (max <= min) return undefined;
   return Math.max(0, Math.min(1, (n - min) / (max - min)));
