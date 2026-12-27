@@ -122,6 +122,24 @@ describe("computeEdgeFlow", () => {
     expect(strong.duration).toBeLessThan(weak.duration);
   });
 
+  it("scales the default reference by unit so W and kW give the same speed", () => {
+    const h = makeHass({
+      "sensor.w": [1500, "W"],
+      "sensor.kw": [1.5, "kW"],
+      "sensor.kw15": [15, "kW"],
+      "sensor.kw8": [8, "kW"],
+    });
+    const w = computeEdgeFlow({ type: "power", entity: "sensor.w" }, h);
+    const kw = computeEdgeFlow({ type: "power", entity: "sensor.kw" }, h);
+    expect(kw.duration).toBe(w.duration);
+    const big = computeEdgeFlow({ type: "power", entity: "sensor.kw15" }, h);
+    expect(big.duration).toBeLessThan(kw.duration);
+    // an explicit reference is used as-is, whatever the unit
+    const a = computeEdgeFlow({ type: "power", entity: "sensor.kw", power_reference: 15 }, h);
+    const b = computeEdgeFlow({ type: "power", entity: "sensor.kw8", power_reference: 15 }, h);
+    expect(a.duration).toBeGreaterThan(b.duration);
+  });
+
   it("reverses on a negative value and honours invert", () => {
     expect(computeEdgeFlow({ type: "power", entity: "sensor.negative" }, hass).reverse).toBe(true);
     expect(

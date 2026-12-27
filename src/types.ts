@@ -132,8 +132,9 @@ export interface EdgeConfig extends ActionsConfig {
   /** Reverse the visual dot direction. */
   invert?: boolean;
   /**
-   * Magnitude that maps to full dot speed (default 5000, tuned for electrical
-   * watts). Set e.g. 15 for a pellet boiler reporting kW.
+   * Magnitude that maps to full dot speed (default 5000, or 5 for a kW
+   * sensor, so the same power gives the same speed). Set e.g. 15 for a boiler
+   * that should reach full speed at its nominal output.
    */
   power_reference?: number;
   /** Show the driving value as a small label at the edge midpoint. */

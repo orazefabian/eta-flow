@@ -129,7 +129,7 @@ edges:
   kessel_to_puffer:
     type: power
     entity: sensor.eta_kessel_leistung
-    # power_reference: 15   # set for a boiler reporting kW instead of W
+    # power_reference: 15   # optional; kW sensors default to 5 (= 5000 W)
   puffer_to_warmwasser:
     type: delta
     from_entity: sensor.eta_puffer_temp_oben
@@ -250,8 +250,8 @@ to create a **custom edge** — e.g. `puffer_to_keller: { from: puffer, to: kell
 | `delta` | `from_entity` warmer than `to_entity`          | `from_entity`, `to_entity`, `threshold` |
 
 For `type: power`, a negative value reverses the dot direction; `invert: true` flips it.
-`power_reference` is the magnitude that maps to full dot speed (default `5000`, tuned for
-watts). For a **wood/log boiler** with no power sensor, drive the charge edge from the
+`power_reference` is the magnitude that maps to full dot speed (default `5000` for W and
+sensors without a unit, `5` for kW — the same power gives the same speed). For a **wood/log boiler** with no power sensor, drive the charge edge from the
 **Abgasgebläse** (flue-gas blower RPM) — e.g. `entity: sensor.<...>_abgasgeblase`,
 `threshold: 50`, `power_reference: 1500` — so the dots flow while combustion is active.
 
