@@ -57,6 +57,13 @@ function edgeType(edge: EdgeConfig, hass: HomeAssistant): string {
  * - state: on/off entity; fixed speed when in an active state.
  * - delta: from_entity warmer than to_entity by more than threshold.
  */
+/** Default full-speed magnitude, in the sensor's own unit (same power ⇒ same speed). */
+export function defaultPowerReference(unit: string | undefined): number {
+  return unit?.trim().toLowerCase() === "kw"
+    ? DEFAULT_POWER_REFERENCE / 1000
+    : DEFAULT_POWER_REFERENCE;
+}
+
 export function computeEdgeFlow(edge: EdgeConfig | undefined, hass: HomeAssistant): EdgeFlow {
   const off: EdgeFlow = { active: false, duration: SLOW, reverse: false };
   if (!edge) return off;
@@ -70,7 +77,7 @@ export function computeEdgeFlow(edge: EdgeConfig | undefined, hass: HomeAssistan
     const mag = Math.abs(raw);
     if (mag <= threshold) return off;
     // Normalize against a (configurable) soft reference so small values still animate.
-    const ref = edge.power_reference ?? DEFAULT_POWER_REFERENCE;
+    const ref = edge.power_reference ?? defaultPowerReference(unitOf(hass, edge.entity));
     const norm = Math.min(1, mag / ref + 0.15);
     return { active: true, duration: durationFor(norm), reverse: raw < 0 !== !!edge.invert };
   }
