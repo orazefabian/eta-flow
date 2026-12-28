@@ -304,6 +304,27 @@ describe("computeNodeDisplay", () => {
     });
   });
 
+  it("counts level and layers as data, and shows the level as primary", () => {
+    const h = makeHass({
+      "sensor.lvl": [57, "%"],
+      "sensor.l1": [68, "°C"],
+      "sensor.dead": ["unavailable"],
+    });
+    expect(computeNodeDisplay({ level: "sensor.lvl" }, h)).toMatchObject({
+      primary: "57 %",
+      available: true,
+    });
+    const onlyLayers = computeNodeDisplay({ layers: ["sensor.l1", "sensor.dead"] }, h);
+    expect(onlyLayers.available).toBe(true);
+    expect(onlyLayers.primary).toBeUndefined();
+    expect(computeNodeDisplay({ primary: "sensor.dead", level: "sensor.lvl" }, h).primary).toBe(
+      undefined,
+    );
+    expect(computeNodeDisplay({ level: "sensor.dead", layers: ["sensor.dead"] }, h).available).toBe(
+      false,
+    );
+  });
+
   it("reports unavailable when nothing resolves", () => {
     expect(computeNodeDisplay({ primary: "sensor.dead" }, hass).available).toBe(false);
     expect(computeNodeDisplay({ primary: "sensor.missing" }, hass).available).toBe(false);

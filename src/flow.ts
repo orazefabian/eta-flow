@@ -293,10 +293,14 @@ function mapPillState(
 export function computeNodeDisplay(node: NodeConfig | undefined, hass: HomeAssistant): NodeDisplay {
   if (!node) return { available: false };
   const stateId = stateEntity(node.state);
-  const configured = !!(node.primary || node.secondary || stateId);
+  const layerIds = node.layers ?? [];
+  const configured = !!(node.primary || node.secondary || stateId || node.level || layerIds.length);
   if (!configured) return { available: false };
 
-  const primary = formatState(hass, node.primary);
+  const level = formatState(hass, node.level);
+  const layersOk = layerIds.some((id) => formatState(hass, id) !== undefined);
+  // Without a primary sensor, the charge level doubles as the main value.
+  const primary = node.primary ? formatState(hass, node.primary) : level;
   const secondary = formatState(hass, node.secondary);
   const rawState = hass.states[stateId as string]?.state;
   const formattedState = formatState(hass, stateId);
@@ -310,6 +314,11 @@ export function computeNodeDisplay(node: NodeConfig | undefined, hass: HomeAssis
     secondary,
     state: pill.text || undefined,
     stateColor: pill.color,
-    available: primary !== undefined || secondary !== undefined || formattedState !== undefined,
+    available:
+      primary !== undefined ||
+      secondary !== undefined ||
+      formattedState !== undefined ||
+      level !== undefined ||
+      layersOk,
   };
 }
