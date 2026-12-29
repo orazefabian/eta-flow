@@ -60,6 +60,9 @@ Once that integration is set up and you have entities like `sensor.eta_puffer_..
   (flow temperature, ΔT, power) for at-a-glance feedback.
 - Animated flow dots on each connection; **speed and direction driven per edge** by a
   power sensor, a pump/on-off state, or a temperature difference.
+  With the system setting **reduce motion** on, nothing moves: each active connection
+  shows a still arrowhead in the flow direction and running pumps keep their glow
+  instead of spinning.
 - Nodes you don't configure are hidden, so it adapts to simpler setups.
 - Values follow your Home Assistant **locale and display precision**; an unavailable
   sensor shows a dash and a dashed ring instead of the word "unavailable".

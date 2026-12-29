@@ -281,17 +281,30 @@ export class EtaFlowCard extends LitElement implements LovelaceCard {
   /** True while none of the configured entities exist — show the layout as a preview. */
   private _placeholder = false;
   private _resize?: ResizeObserver;
+  /** True while the user asked the system for reduced motion. */
+  @state() private _reduceMotion = false;
+  private _motionQuery?: MediaQueryList;
+  private _onMotionChange = (ev: MediaQueryListEvent) => {
+    this._reduceMotion = ev.matches;
+  };
 
   public static styles = styles;
 
   public connectedCallback(): void {
     super.connectedCallback();
     this._observeSize();
+    if (typeof window !== "undefined" && window.matchMedia) {
+      this._motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      this._reduceMotion = this._motionQuery.matches;
+      this._motionQuery.addEventListener("change", this._onMotionChange);
+    }
   }
 
   public disconnectedCallback(): void {
     this._resize?.disconnect();
     this._resize = undefined;
+    this._motionQuery?.removeEventListener("change", this._onMotionChange);
+    this._motionQuery = undefined;
     super.disconnectedCallback();
   }
 
@@ -839,7 +852,13 @@ export class EtaFlowCard extends LitElement implements LovelaceCard {
     return svg`
       <g class="edge-group">
         <path id=${pathId} class="edge-line" d=${d}></path>
-        ${flow.active ? this._renderDots(pathId, flow.duration, flow.reverse, color) : nothing}
+        ${
+          flow.active
+            ? this._reduceMotion
+              ? this._renderArrow(x1, y1, x2, y2, flow.reverse, color)
+              : this._renderDots(pathId, flow.duration, flow.reverse, color)
+            : nothing
+        }
         ${
           this._interactive(actions)
             ? svg`<path
@@ -852,6 +871,28 @@ export class EtaFlowCard extends LitElement implements LovelaceCard {
         }
       </g>
     `;
+  }
+
+  /** Still stand-in for the moving dots: an arrowhead near the flow's start pointing along the flow. */
+  private _renderArrow(
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    reverse: boolean,
+    color: string,
+  ) {
+    const angle = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI + (reverse ? 180 : 0);
+    // Not at the midpoint: that is where a pump glyph sits.
+    const t = reverse ? 0.78 : 0.22;
+    const mx = x1 + (x2 - x1) * t;
+    const my = y1 + (y2 - y1) * t;
+    return svg`<polygon
+      class="dot flow-arrow"
+      points="5,0 -4,-4.5 -4,4.5"
+      transform=${`translate(${mx} ${my}) rotate(${angle})`}
+      style=${`color:${color}`}
+    ></polygon>`;
   }
 
   private _renderDots(pathId: string, dur: number, reverse: boolean, color: string) {

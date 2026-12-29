@@ -242,6 +242,11 @@ export const styles = css`
     animation: spin-centered 1.6s linear infinite;
     filter: drop-shadow(0 0 3px currentColor);
   }
+  @media (prefers-reduced-motion: reduce) {
+    .node-icon.pump.on {
+      animation: none;
+    }
+  }
   /* keep the centering translate while rotating */
   @keyframes spin-centered {
     from {
