@@ -269,6 +269,11 @@ function trim(from: Point, to: Point, fromR: number, toR: number, gap = 4) {
   };
 }
 
+/** Make a config key safe inside `url(#…)`: spaces and brackets break unquoted CSS urls. Injective. */
+export function svgId(key: string): string {
+  return key.replace(/[^A-Za-z0-9-]/g, (c) => `_${c.codePointAt(0)!.toString(16)}_`);
+}
+
 @customElement(CARD_NAME)
 export class EtaFlowCard extends LitElement implements LovelaceCard {
   @property({ attribute: false }) public hass!: HomeAssistant;
@@ -827,7 +832,7 @@ export class EtaFlowCard extends LitElement implements LovelaceCard {
       this._nodeRadius(edge.from),
       this._nodeRadius(edge.to),
     );
-    const pathId = `edge-${edge.key}`;
+    const pathId = `edge-${svgId(edge.key)}`;
     const d = `M ${x1} ${y1} L ${x2} ${y2}`;
     const cfg = this._config.edges?.[edge.key];
     const flow = computeEdgeFlow(cfg, this.hass);
@@ -1092,8 +1097,8 @@ export class EtaFlowCard extends LitElement implements LovelaceCard {
     if (!strat) return nothing;
     const { rC, layers, top } = strat;
     const fillH = strat.bottom - top;
-    const clipId = `${id}-clip`;
-    const gradId = `${id}-grad`;
+    const clipId = `${svgId(id)}-clip`;
+    const gradId = `${svgId(id)}-grad`;
 
     let paint: string;
     let defs: unknown = nothing;

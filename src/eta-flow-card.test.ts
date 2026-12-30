@@ -302,3 +302,30 @@ describe("getStubConfig", () => {
     expect(Object.keys(stub.nodes ?? {})).toContain("puffer");
   });
 });
+
+describe("SVG ids from node keys", () => {
+  it("keeps gradient and clip ids url()-safe and distinct", async () => {
+    const hass = makeHass({
+      "sensor.l": [57, "%"],
+      "sensor.a": [68, "°C"],
+      "sensor.b": [34, "°C"],
+    });
+    const node = {
+      x: 100,
+      y: 100,
+      primary: "sensor.l",
+      level: "sensor.l",
+      layers: ["sensor.a", "sensor.b"],
+    };
+    const card = await mount(
+      { nodes: { "puffer 2": node, "puffer(2)": { ...node, x: 200 } } } as never,
+      hass,
+    );
+    const ids = [...(card.shadowRoot?.querySelectorAll("clipPath, linearGradient") ?? [])].map(
+      (e) => e.id,
+    );
+    expect(ids.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(id).toMatch(/^[A-Za-z0-9_-]+$/);
+  });
+});
