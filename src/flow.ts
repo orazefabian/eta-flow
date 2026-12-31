@@ -88,8 +88,7 @@ export function computeEdgeFlow(edge: EdgeConfig | undefined, hass: HomeAssistan
   // state
   const s = edge.entity ? hass.states[edge.entity] : undefined;
   if (!s) return off;
-  const activeStates = edge.active_states ?? ["on"];
-  const active = activeStates.includes(s.state);
+  const active = isActive(hass, edge.entity, edge.active_states);
   return { active, duration: durationFor(0.6), reverse: !!edge.invert };
 }
 
@@ -114,15 +113,25 @@ export function edgeValueLabel(
   return undefined; // state edges carry no numeric label unless label_entity is set
 }
 
-/** True when the entity is in an active state (used for pump glyphs). */
+/** State-driven edges and pump glyphs accept the same raw or displayed values. */
 export function isActive(
   hass: HomeAssistant,
   entity?: string,
-  activeStates: string[] = ["on"],
+  activeStates?: EdgeConfig["active_states"],
 ): boolean {
   if (!entity) return false;
   const s = hass.states[entity];
-  return !!s && activeStates.includes(s.state);
+  if (!s || UNAVAILABLE_STATES.has(s.state)) return false;
+  if (activeStates == null) return s.state === "on";
+  if (!Array.isArray(activeStates)) return false;
+
+  const matches = (value: string) => {
+    const key = value.toLowerCase();
+    return activeStates.some((entry) => String(entry).toLowerCase() === key);
+  };
+  if (matches(s.state)) return true;
+  const formatted = formatState(hass, entity);
+  return formatted !== undefined && matches(formatted);
 }
 
 /**
@@ -275,7 +284,10 @@ function mapPillState(
   const map = typeof state === "string" ? undefined : state?.map;
   if (!map) return { text: formatted };
 
-  const lookup = new Map(Object.entries(map).map(([key, value]) => [key.toLowerCase(), value]));
+  // A blank YAML value hides the pill and still takes precedence over a translated key.
+  const lookup = new Map(
+    Object.entries(map).map(([key, value]) => [key.toLowerCase(), value ?? ""]),
+  );
   const hit = lookup.get(raw.toLowerCase()) ?? lookup.get(formatted.toLowerCase());
   if (hit === undefined) return { text: formatted };
   if (typeof hit === "string") return { text: hit };

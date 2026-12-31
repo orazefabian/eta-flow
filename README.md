@@ -205,8 +205,9 @@ nodes:
 ```
 
 Keys are matched case-insensitively against the entity's raw state (`on`, `0`, `Mitte`) or
-its formatted state (`Ein`), so both spellings work. States you don't list are shown as
-they are. Only the pill's tint changes — its text keeps the theme color, so any color you
+its formatted state (`Ein`), so both spellings work. A key with a blank YAML value
+(`"Deaktiviert":`) hides the pill just like `{ text: "" }`. States you don't list are
+shown as they are. Only the pill's tint changes — its text keeps the theme color, so any color you
 pick stays readable. The card editor shows the pill as a plain entity picker and preserves
 a `map` written in YAML.
 
@@ -248,6 +249,11 @@ to create a **custom edge** — e.g. `puffer_to_keller: { from: puffer, to: kell
 | `power` | numeric `entity` magnitude > `threshold`       | `entity`, `threshold`, `invert`, `power_reference` |
 | `state` | `entity` state is in `active_states`           | `entity`, `active_states`       |
 | `delta` | `from_entity` warmer than `to_entity`          | `from_entity`, `to_entity`, `threshold` |
+
+For `type: state` connections and pumps, `active_states` matches the raw or displayed
+state without regard to case. For example, `["ON"]` and `["Ein"]` both match `on` displayed
+as `Ein`. Numbers such as `[3]` match the text `"3"`. If omitted, only the raw state `on`
+activates the connection or pump. Missing, `unknown` and `unavailable` states stay inactive.
 
 For `type: power`, a negative value reverses the dot direction; `invert: true` flips it.
 `power_reference` is the magnitude that maps to full dot speed (default `5000`, tuned for

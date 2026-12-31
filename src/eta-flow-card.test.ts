@@ -61,6 +61,16 @@ describe("setConfig validation", () => {
     ).toThrow(/eta-flow-card/);
   });
 
+  it("names the node and the expected list when layers is a single entity", () => {
+    const card = document.createElement("eta-flow-card") as EtaFlowCard;
+    expect(() =>
+      card.setConfig({
+        type: "custom:eta-flow-card",
+        nodes: { puffer: { layers: "sensor.top" as never } },
+      }),
+    ).toThrow(/puffer.*layers.*list/);
+  });
+
   it("accepts a fully configured card", () => {
     const card = document.createElement("eta-flow-card") as EtaFlowCard;
     expect(() =>
@@ -176,6 +186,32 @@ describe("rendering", () => {
     );
     expect(card.shadowRoot?.querySelector(".pill-bg")).toBeNull();
     expect(card.shadowRoot?.querySelector(".ring.unavailable")).toBeNull();
+  });
+
+  it("keeps updating temperatures while a blank YAML entry hides the pill", async () => {
+    const config = {
+      nodes: {
+        warmwasser: {
+          primary: "sensor.w",
+          state: { entity: "sensor.s", map: { Aufladen: "lädt", Deaktiviert: null } },
+        },
+        puffer: { primary: "sensor.charge" },
+      },
+    };
+    const card = await mount(
+      config,
+      makeHass({ "sensor.w": [52, "°C"], "sensor.charge": [57, "%"], "sensor.s": ["Aufladen"] }),
+    );
+    expect(texts(card, ".pill-text")).toEqual(["lädt"]);
+
+    card.hass = makeHass({
+      "sensor.w": [31, "°C"],
+      "sensor.charge": [20, "%"],
+      "sensor.s": ["Deaktiviert"],
+    });
+    await card.updateComplete;
+    expect(texts(card, ".pill-text")).toEqual([]);
+    expect(texts(card, ".node-primary")).toEqual(expect.arrayContaining(["31 °C", "20 %"]));
   });
 
   it("animates a connection only while it is flowing", async () => {

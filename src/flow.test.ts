@@ -225,6 +225,30 @@ describe("isActive", () => {
   });
 });
 
+describe("active_states for connections and pumps", () => {
+  const cases: [string, string, (string | number)[], boolean][] = [
+    ["on", "Ein", ["on"], true],
+    ["on", "Ein", ["Ein"], true],
+    ["on", "Ein", ["ON"], true],
+    ["Ein", "Ein", ["ein"], true],
+    ["3", "Stufe 3", ["3"], true],
+    ["3", "Stufe 3", [3], true],
+    ["off", "Aus", ["ein"], false],
+    ["on", "Ein", [], false],
+    ["unknown", "Ein", ["unknown", "Ein"], false],
+    ["unavailable", "Ein", ["unavailable", "Ein"], false],
+  ];
+
+  it.each(cases)("matches %s (shown as %s) against %j", (raw, shown, states, expected) => {
+    const entity = "sensor.pump";
+    const hass = makeHass({ [entity]: [raw] }, {
+      formatEntityState: () => shown,
+    } as Partial<HomeAssistant>);
+    const edge = computeEdgeFlow({ type: "state", entity, active_states: states }, hass);
+    expect([edge.active, isActive(hass, entity, states)]).toEqual([expected, expected]);
+  });
+});
+
 describe("fill fractions", () => {
   const hass = makeHass({
     "sensor.charge": [57, "%"],
@@ -364,6 +388,18 @@ describe("status pill state_map", () => {
       german,
     );
     expect(display.state).toBe("läuft");
+  });
+
+  it("keeps an empty raw entry ahead of a matching translation", () => {
+    const german = makeHass({ "switch.pump": ["on"] }, {
+      formatEntityState: () => "Ein",
+    } as Partial<HomeAssistant>);
+    const display = computeNodeDisplay(
+      { state: { entity: "switch.pump", map: { ON: null, Ein: "läuft" } } },
+      german,
+    );
+    expect(display.state).toBeUndefined();
+    expect(display.available).toBe(true);
   });
 
   it("leaves unlisted states alone", () => {
