@@ -88,8 +88,7 @@ export function computeEdgeFlow(edge: EdgeConfig | undefined, hass: HomeAssistan
   // state
   const s = edge.entity ? hass.states[edge.entity] : undefined;
   if (!s) return off;
-  const activeStates = edge.active_states ?? ["on"];
-  const active = activeStates.includes(s.state);
+  const active = matchesActiveState(hass, edge.entity, edge.active_states);
   return { active, duration: durationFor(0.6), reverse: !!edge.invert };
 }
 
@@ -118,11 +117,28 @@ export function edgeValueLabel(
 export function isActive(
   hass: HomeAssistant,
   entity?: string,
-  activeStates: string[] = ["on"],
+  activeStates: ReadonlyArray<string | number | boolean> = ["on"],
+): boolean {
+  return matchesActiveState(hass, entity, activeStates);
+}
+
+/**
+ * Whether an entity's state is one of `activeStates`. Entries are compared as text,
+ * ignoring case, against the raw state (`on`, `3`) and the formatted one (`Ein`).
+ * Unavailable and unknown states are never active.
+ */
+export function matchesActiveState(
+  hass: HomeAssistant,
+  entity?: string,
+  activeStates: ReadonlyArray<string | number | boolean> = ["on"],
 ): boolean {
   if (!entity) return false;
   const s = hass.states[entity];
-  return !!s && activeStates.includes(s.state);
+  if (!s || UNAVAILABLE_STATES.has(s.state)) return false;
+  const wanted = new Set(activeStates.map((a) => String(a).toLowerCase()));
+  return (
+    wanted.has(s.state.toLowerCase()) || wanted.has((formatState(hass, entity) ?? "").toLowerCase())
+  );
 }
 
 /**

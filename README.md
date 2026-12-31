@@ -236,6 +236,11 @@ Any edge can carry a spinning **pump glyph** via a `pump:` block
 (`entity`, `active_states`, `name`, `icon`, `color`, `hide_label`). The top-level
 `solarpumpe:` key is a shorthand for a pump on the `solar_to_puffer` edge.
 
+`active_states` (default `["on"]`) lists the states that count as running. Entries are
+compared as text, ignoring case, with the entity's raw state (`on`, `3`) or its displayed
+state (`Ein`), so either spelling works. `unavailable` and `unknown` are never active.
+The same rule applies to `type: state` edges.
+
 ### Edges
 
 Dots travel `from → to` when active. The default edge keys are `solar_to_puffer`,

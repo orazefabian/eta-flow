@@ -392,3 +392,37 @@ describe("stateEntity", () => {
     expect(stateEntity({})).toBeUndefined();
   });
 });
+
+describe("active_states matching", () => {
+  const hass = makeHass(
+    {
+      "binary_sensor.p": ["on"],
+      "sensor.n": [3],
+      "sensor.t": ["Ein"],
+      "sensor.u": ["unavailable"],
+    },
+    {
+      formatEntityState: (o: { entity_id: string }) =>
+        o.entity_id === "binary_sensor.p" ? "Ein" : "x",
+    } as never,
+  );
+  const edge = (e: string, a?: unknown[]) =>
+    computeEdgeFlow({ type: "state", entity: e, active_states: a as string[] }, hass).active;
+
+  it("matches raw, formatted, any case and numbers", () => {
+    expect(edge("binary_sensor.p", ["on"])).toBe(true);
+    expect(edge("binary_sensor.p", ["Ein"])).toBe(true);
+    expect(edge("binary_sensor.p", ["ON"])).toBe(true);
+    expect(edge("sensor.t", ["ein"])).toBe(true);
+    expect(edge("sensor.n", ["3"])).toBe(true);
+    expect(edge("sensor.n", [3])).toBe(true);
+    expect(isActive(hass, "binary_sensor.p", ["Ein"])).toBe(true);
+  });
+
+  it("keeps unlisted and unavailable states inactive", () => {
+    expect(edge("binary_sensor.p", ["off"])).toBe(false);
+    expect(edge("sensor.u", ["unavailable"])).toBe(false);
+    expect(isActive(hass, "sensor.u", ["unavailable"])).toBe(false);
+    expect(edge("binary_sensor.p")).toBe(true);
+  });
+});
