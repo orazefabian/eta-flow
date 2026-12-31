@@ -18,7 +18,7 @@ export interface ActionsConfig {
 export interface PumpConfig extends ActionsConfig {
   /** Binary/state entity; the pump glyph spins while active. */
   entity?: string;
-  active_states?: string[];
+  active_states?: Array<string | number | boolean>;
   /** Override the label shown next to the glyph. */
   name?: string;
   /** Override the pump mdi icon. */
@@ -123,7 +123,7 @@ export interface EdgeConfig extends ActionsConfig {
   /** Entity used for "power" (numeric) or "state" (on/off) modes. */
   entity?: string;
   /** States considered "active" for `type: state`. Default: ["on"]. */
-  active_states?: string[];
+  active_states?: Array<string | number | boolean>;
   /** For `type: delta`: warm side and cold side; active when from > to. */
   from_entity?: string;
   to_entity?: string;
