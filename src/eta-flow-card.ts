@@ -9,7 +9,7 @@ import {
   type LovelaceCard,
   type LovelaceCardEditor,
 } from "custom-card-helpers";
-import { actionHandler } from "./action-handler";
+import { actionHandler, normalizeActionConfig } from "./action-handler";
 import {
   CARD_NAME,
   CARD_VERSION,
@@ -722,7 +722,13 @@ export class EtaFlowCard extends LitElement implements LovelaceCard {
   private _onAction(ev: CustomEvent, actions: ResolvedActions): void {
     const action = (ev.detail as { action?: string } | undefined)?.action;
     if (!action) return;
-    handleAction(this, this.hass, actions, action);
+    const key = `${action}_action` as "tap_action" | "hold_action" | "double_tap_action";
+    handleAction(
+      this,
+      this.hass,
+      { ...actions, [key]: normalizeActionConfig(actions[key]) },
+      action,
+    );
   }
 
   /**

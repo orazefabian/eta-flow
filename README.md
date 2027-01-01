@@ -275,6 +275,13 @@ nodes:
     tap_action:
       action: navigate
       navigation_path: /lovelace/heizung
+  warmwasser:
+    primary: sensor.eta_warmwasser_temp
+    hold_action:
+      action: perform-action # the legacy `call-service` works too
+      perform_action: button.press
+      target:
+        entity_id: button.eta_extra_hot_water
 ```
 
 **Control links** — thin dashed, non-hydraulic hints (default: Außen → Heizkreis, i.e.
