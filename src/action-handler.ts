@@ -142,3 +142,38 @@ class ActionHandlerDirective extends Directive {
 }
 
 export const actionHandler = directive(ActionHandlerDirective);
+
+/**
+ * custom-card-helpers only knows the legacy `call-service` action and silently ignores
+ * Home Assistant's current `perform-action`. Translate it (`perform_action` → `service`,
+ * `data` → `service_data`; `target` and `confirmation` are kept) and warn about actions
+ * that would otherwise do nothing.
+ */
+export function normalizeActionConfig<T extends { action?: string }>(
+  config: T | undefined,
+): T | undefined {
+  if (!config || typeof config !== "object") return config;
+  const c = config as Record<string, unknown>;
+  if (c.action === "perform-action") {
+    const { perform_action, data, ...rest } = c;
+    return {
+      ...rest,
+      action: "call-service",
+      service: perform_action ?? c.service,
+      service_data: data ?? c.service_data,
+    } as unknown as T;
+  }
+  const known = [
+    "none",
+    "more-info",
+    "toggle",
+    "call-service",
+    "navigate",
+    "url",
+    "fire-dom-event",
+  ];
+  if (c.action && !known.includes(String(c.action))) {
+    console.warn(`eta-flow-card: unsupported action "${String(c.action)}" is ignored`);
+  }
+  return config;
+}
