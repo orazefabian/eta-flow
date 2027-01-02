@@ -51,6 +51,7 @@ describe("setConfig validation", () => {
     ["a custom edge without both ends", { edges: { extra: { from: "puffer" } } }],
     ["a gauge whose max is not above min", { nodes: { vorrat: { min: 10, max: 5 } } }],
     ["a control link to an unknown node", { control_links: [{ from: "puffer", to: "nope" }] }],
+    ["layers given as a single entity", { nodes: { puffer: { layers: "sensor.x" as never } } }],
     ["a state block with no entity", { nodes: { kessel: { state: { map: { on: "an" } } } } }],
   ];
 

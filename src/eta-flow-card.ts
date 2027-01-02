@@ -171,6 +171,9 @@ function validateConfig(config: EtaFlowCardConfig): void {
     if (node.min !== undefined && node.max !== undefined && node.max <= node.min) {
       throw new Error(`eta-flow-card: node "${id}" needs max greater than min.`);
     }
+    if (node.layers !== undefined && !Array.isArray(node.layers)) {
+      throw new Error(`eta-flow-card: node "${id}" needs layers as a list of entities.`);
+    }
     if (node.state && typeof node.state !== "string" && !node.state.entity) {
       throw new Error(`eta-flow-card: node "${id}" has a state block without an entity.`);
     }

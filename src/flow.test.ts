@@ -344,6 +344,12 @@ describe("status pill state_map", () => {
     expect(display.stateColor).toBe("#78909c");
   });
 
+  it("treats an empty (null) map entry like an empty text", () => {
+    expect(
+      pill({ entity: "sensor.solar", map: { "Kollektortemperatur zu niedrig": null as never } }),
+    ).toMatchObject({ state: undefined });
+  });
+
   it("takes a plain string as shorthand for the text", () => {
     expect(
       pill({ entity: "sensor.solar", map: { "Kollektortemperatur zu niedrig": "kalt" } }),

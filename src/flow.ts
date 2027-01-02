@@ -278,6 +278,8 @@ function mapPillState(
   const lookup = new Map(Object.entries(map).map(([key, value]) => [key.toLowerCase(), value]));
   const hit = lookup.get(raw.toLowerCase()) ?? lookup.get(formatted.toLowerCase());
   if (hit === undefined) return { text: formatted };
+  // An empty YAML entry ("Deaktiviert":) parses as null: treat it as "" (hide the pill).
+  if (hit === null) return { text: "" };
   if (typeof hit === "string") return { text: hit };
   return { text: hit.text ?? formatted, color: hit.color };
 }
